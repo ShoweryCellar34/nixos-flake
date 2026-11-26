@@ -15,6 +15,27 @@ let
     center = "center";
     tile = "repeat";
   };
+
+  # Thanks Claude
+  vpnKillswitchScript = pkgs.writeShellScript "vpn-killswitch-dispatcher" ''
+    set -eu
+    [ "$1" = "wg-vpn" ] || exit 0
+
+    NFT=${pkgs.nftables}/bin/nft
+    LOGGER=${pkgs.util-linux}/bin/logger
+
+    case "$2" in
+      up)
+        "$NFT" flush chain inet vpn_killswitch enforce
+        "$NFT" add rule inet vpn_killswitch enforce drop
+        "$LOGGER" -t vpn-killswitch "wg-vpn up: kill switch engaged"
+        ;;
+      down)
+        "$NFT" flush chain inet vpn_killswitch enforce
+        "$LOGGER" -t vpn-killswitch "wg-vpn down: kill switch disengaged"
+        ;;
+    esac
+  '';
 in
 {
   imports = [
@@ -64,24 +85,15 @@ in
       enable = true;
 
       # War Thunder
-      libraries = with pkgs; [
-        libXrandr
-        libX11
-        gtk3
-        glib
-        libxkbcommon
-        libXcursor
-        vulkan-loader
-      ];
-    };
-
-    ccache = {
-      enable = true;
-      cacheDir = "/var/cache/ccache";
-
-      packageNames = [
-        "hello" # just here to trigger the ccacheWrapper overlay
-      ];
+      # libraries = with pkgs; [
+      #   libXrandr
+      #   libX11
+      #   gtk3
+      #   glib
+      #   libxkbcommon
+      #   libXcursor
+      #   vulkan-loader
+      # ];
     };
 
     hyprland = {
@@ -124,7 +136,6 @@ in
       modesetting.enable = true;
       open = true;
       nvidiaSettings = true;
-      package = config.boot.kernelPackages.nvidiaPackages.stable;
 
       powerManagement = {
         enable = true;
@@ -165,9 +176,9 @@ in
       "ec_sys.write_support=1"
       "splash"
       "quiet"
+      "ipv6.disable=1"
     ];
     kernel.sysctl = {
-      "kernel.sched_cfs_bandwidth_slice_us" = 3000;
       "net.ipv4.tcp_fin_timeout" = 5;
       "kernel.split_lock_mitigate" = 0;
       "vm.max_map_count" = 2147483642;
@@ -178,6 +189,7 @@ in
 
       limine = {
         enable = true;
+        enableEditor = true;
         efiSupport = true;
         maxGenerations = 5;
       };
@@ -214,7 +226,6 @@ in
     udisks2.enable = true;
     gvfs.enable = true;
     tumbler.enable = true;
-    teamviewer.enable = true;
 
     udev.extraRules = ''
       KERNEL=="ntsync", MODE="0660", TAG+="uaccess"
@@ -261,54 +272,13 @@ in
       enable = true;
       alsa.enable = true;
       alsa.support32Bit = true;
-      jack.enable = true;
       pulse.enable = true;
-
-      extraConfig = {
-        pipewire."99-lowlatency" = {
-          "context.properties"."default.clock.min-quantum" = 64;
-          "context.modules" = [
-            {
-              name = "libpipewire-module-rt";
-
-              flags = [
-                "ifexists"
-                "nofail"
-              ];
-              args = {
-                "nice.level" = -15;
-                "rt.prio" = 88;
-                "rt.time.soft" = 200000;
-                "rt.time.hard" = 200000;
-              };
-            }
-          ];
-        };
-        pipewire-pulse."99-lowlatency"."pulse.properties" = {
-          "pulse.min.req" = "64/48000";
-          "pulse.min.quantum" = "64/48000";
-          "pulse.min.frag" = "64/48000";
-
-          "server.address" = [
-            "unix:native"
-          ];
-        };
-        client."99-lowlatency"."stream.properties" = {
-          "node.latency" = "64/48000";
-          "resample.quality" = 1;
-        };
-      };
     };
 
     avahi = {
       enable = true;
       nssmdns4 = true;
       openFirewall = true;
-
-      publish = {
-        enable = true;
-        userServices = true;
-      };
     };
 
     openssh = {
@@ -327,24 +297,26 @@ in
       settings = {
         port = 4443;
         bandwidth = 2048;
-        ipv6 = true;
+        ipv6 = false;
         upnp.enabled = true;
 
         addressbook.subscriptions = [
           "http://reg.i2p/export/hosts-all.txt"
-          "http://notbob.i2p/hosts-all.txt"
-          "http://identiguy.i2p/hosts.txt"
-          "http://stats.i2p/cgi-bin/newhosts.txt"
-          "http://i2p-projekt.i2p/hosts.txt"
         ];
       };
 
       serverTunnels = {
-        testSite = {
+        web = {
           type = "http";
           host = "127.0.0.1";
           port = 8080;
-          keys = "testSite-keys.dat";
+          keys = "web.dat";
+        };
+        ssh = {
+          type = "server";
+          host = "127.0.0.1";
+          port = 22;
+          keys = "ssh.dat";
         };
       };
     };
@@ -437,43 +409,78 @@ in
     };
   };
 
-  users.users.ShoweryCellar34 = {
-    isNormalUser = true;
+  users.users = {
+    root.initialHashedPassword = "$6$3xQHg.z6Th9A2icC$iEecD2fzJ5G3C4TqRVKDQf6mcGUmzlSol8xXwOhFSXEPeBVNA6XuejDlNAauyBBSJ0nV36HswaulFhlwsVMnf";
 
-    extraGroups = [
-      "wheel"
-      "networkmanager"
-      "libvirtd"
-    ];
-    packages = with pkgs; [
-      brightnessctl
-      playerctl
-      kdePackages.ark
-      gamescope
-      mangohud
-      whatsapp-electron
-      vlc
-      mousepad
-      qbittorrent
-      tor-browser
-      wine
-      vulkan-tools
-      gparted-full
-      pinta
-      rar
-      unrar
-      monero-gui
-      i2pd-tools
-      remmina
-    ];
+    ShoweryCellar34 = {
+      isNormalUser = true;
+
+      extraGroups = [
+        "wheel"
+        "networkmanager"
+        "libvirtd"
+      ];
+      packages = with pkgs; [
+        brightnessctl
+        playerctl
+        kdePackages.ark
+        gamescope
+        mangohud
+        whatsapp-electron
+        vlc
+        mousepad
+        qbittorrent
+        tor-browser
+        wine
+        vulkan-tools
+        gparted-full
+        rar
+        unrar
+        monero-gui
+        i2pd-tools
+        remmina
+        session-desktop
+        jami
+        webcamoid
+        libreoffice-qt
+        hunspell
+        hunspellDicts.en_US
+        evince
+      ];
+    };
   };
 
   # Network Settings
   networking = {
     hostName = "MSI-Katana-15-B13V-NixOS";
+    nftables.enable = true;
+
+    # Kill switch table. The `enforce` chain is empty (no-op) until the NM
+    # dispatcher script adds a `drop` rule while wg-vpn is up.
+    nftables.tables.vpn_killswitch = {
+      family = "inet";
+      content = ''
+        chain output {
+          type filter hook output priority 0; policy accept;
+
+          oifname { "lo", "wg-vpn", "virbr0", "waydroid0" } accept
+          udp dport { 51820, 67, 68 } accept
+
+          jump enforce
+        }
+
+        chain enforce {
+        }
+      '';
+    };
 
     networkmanager = {
       enable = true;
+
+      dispatcherScripts = [{
+        type = "basic";
+        source = vpnKillswitchScript;
+      }];
 
       ensureProfiles = {
         environmentFiles = [ config.sops.templates."wireguard-nm.env".path ];
@@ -549,9 +556,9 @@ in
             ipv6.method = "disabled";
           };
 
-          proton-usa-ipv4-endpoint = {
+          proton-usa-endpoint = {
             connection = {
-              id = "Proton USA (IPv4)";
+              id = "Proton USA";
               type = "wireguard";
               interface-name = "wg-vpn";
               autoconnect = false;
@@ -570,40 +577,7 @@ in
               dns = "10.2.0.1";
               never-default = false;
             };
-            ipv6 = {
-              method = "manual";
-              address1 = "2a07:b944::2:2/128";
-              dns = "2a07:b944::2:1";
-              never-default = false;
-            };
-          };
-          proton-usa-ipv6-endpoint = {
-            connection = {
-              id = "Proton USA (IPv6)";
-              type = "wireguard";
-              interface-name = "wg-vpn";
-              autoconnect = false;
-            };
-            wireguard = {
-              private-key = "$PROTON_USA_VPN_PRIVATE_KEY";
-            };
-            "wireguard-peer.gucaLaM/mgJQbHVvnZNtW+1L4Mi7E2mtTMrhS0K4miU=" = {
-              endpoint = "[2a0d:5600:4f:23::10]:51820";
-              allowed-ips = "0.0.0.0/0;::/0";
-              persistent-keepalive = "25";
-            };
-            ipv4 = {
-              method = "manual";
-              address1 = "10.2.0.2/32";
-              dns = "10.2.0.1";
-              never-default = false;
-            };
-            ipv6 = {
-              method = "manual";
-              address1 = "2a07:b944::2:2/128";
-              dns = "2a07:b944::2:1";
-              never-default = false;
-            };
+            ipv6.method = "disabled";
           };
         };
       };
@@ -616,6 +590,7 @@ in
       trustedInterfaces = [
         "lo"
         "waydroid0"
+        "virbr0"
       ];
       allowedTCPPorts = [
         4443
@@ -712,9 +687,6 @@ in
     trusted-users = [
       "root"
       "@wheel"
-    ];
-    extra-sandbox-paths = [
-      config.programs.ccache.cacheDir
     ];
   };
 

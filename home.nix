@@ -41,7 +41,6 @@ in
     neovim
     libnotify
     spotify
-    zathura
 
     wl-clipboard
     cliphist
@@ -59,9 +58,43 @@ in
   xdg.mimeApps = {
     enable = true;
     defaultApplications = {
-      "application/pdf" = "org.pwmt.zathura.desktop";
-      "image/png" = "pinta.desktop";
-      "image/jpeg" = "pinta.desktop";
+      # PDF
+      "application/pdf" = "org.gnome.Evince.desktop";
+
+      # Images -> LibreOffice Draw
+      "image/png" = "libreoffice-draw.desktop";
+      "image/jpeg" = "libreoffice-draw.desktop";
+      "image/gif" = "libreoffice-draw.desktop";
+      "image/bmp" = "libreoffice-draw.desktop";
+      "image/tiff" = "libreoffice-draw.desktop";
+      "image/webp" = "libreoffice-draw.desktop";
+      "image/svg+xml" = "libreoffice-draw.desktop";
+      "image/x-eps" = "libreoffice-draw.desktop";
+      "image/vnd.microsoft.icon" = "libreoffice-draw.desktop";
+      "image/x-wmf" = "libreoffice-draw.desktop";
+      "image/x-emf" = "libreoffice-draw.desktop";
+
+      # Writer
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document" = "libreoffice-writer.desktop";
+      "application/msword" = "libreoffice-writer.desktop";
+      "application/vnd.oasis.opendocument.text" = "libreoffice-writer.desktop";
+      "application/rtf" = "libreoffice-writer.desktop";
+
+      # Calc
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" = "libreoffice-calc.desktop";
+      "application/vnd.ms-excel" = "libreoffice-calc.desktop";
+      "application/vnd.oasis.opendocument.spreadsheet" = "libreoffice-calc.desktop";
+      "text/csv" = "libreoffice-calc.desktop";
+
+      # Impress
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation" = "libreoffice-impress.desktop";
+      "application/vnd.ms-powerpoint" = "libreoffice-impress.desktop";
+      "application/vnd.oasis.opendocument.presentation" = "libreoffice-impress.desktop";
+
+      # Draw (native format)
+      "application/vnd.oasis.opendocument.graphics" = "libreoffice-draw.desktop";
+
+      # Other defaults
       "text/plain" = "mousepad.desktop";
       "video/mp4" = "vlc.desktop";
       "inode/directory" = "thunar.desktop";
@@ -181,6 +214,7 @@ in
           LockDatabaseScreenLock = true;
           NoConfirmMoveEntryToRecycleBin = false;
           Security_HideNotes = true;
+          QuickUnlock = false;
         };
       };
     };

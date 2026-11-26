@@ -119,7 +119,7 @@
         "keepassxc-browser@keepassxc.org"
         "sponsorBlocker@ajay.app"
         "{762f9885-5a13-4abd-9c77-433dcd38b8fd}"
-        "{b9db16a4-6edc-47ec-a1f4-b86292ed211d}"
+        "{dab9a10d-f9c5-4e8d-9351-67531e85b508}"
       ];
 
       ExtensionSettings = {
@@ -141,9 +141,9 @@
           installation_mode = "force_installed";
           install_url = "https://addons.mozilla.org/firefox/downloads/latest/return-youtube-dislikes/latest.xpi";
         };
-        "{b9db16a4-6edc-47ec-a1f4-b86292ed211d}" = {
+        "{dab9a10d-f9c5-4e8d-9351-67531e85b508}" = {
           installation_mode = "force_installed";
-          install_url = "https://addons.mozilla.org/firefox/downloads/latest/video-downloadhelper/latest.xpi";
+          install_url = "https://addons.mozilla.org/firefox/downloads/latest/media-downloader-unleashed/latest.xpi";
         };
       };
 
@@ -166,7 +166,7 @@
           credentialSorting = "sortByGroupAndTitle";
           debugLogging = false;
           defaultGroup = "Root";
-          defaultPasskeyGroup = "Root";
+          defaultPasskeyGroup = "Passkeys";
           defaultGroupAlwaysAsk = false;
           downloadFaviconAfterSave = true;
           passkeys = true;

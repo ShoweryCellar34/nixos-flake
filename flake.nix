@@ -35,6 +35,11 @@
           stylix.nixosModules.stylix
           home-manager.nixosModules.home-manager
           {
+            nixpkgs.overlays = [
+              (final: prev: {
+                udiskie = prev.udiskie.overridePythonAttrs (_: { doCheck = false; });
+              })
+            ];
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
             home-manager.backupFileExtension = "hmbackup";

@@ -44,6 +44,7 @@ pre_action_fade_seconds = 15
 
 [lockscreen]
 fingerprint = false
+transition = []
 
 [plugin_settings."noctalia/screen_recorder"]
 color_range = "full"
